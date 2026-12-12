@@ -1,0 +1,1184 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Shatter — Keynote Draft</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0b0b0e;
+      --surface-elevated: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-soft: rgba(255, 255, 255, 0.06);
+      --ink: #f5f5f7;
+      --muted: #86868b;
+      --muted-strong: #a1a1a6;
+      --red: #ff3b30;
+      --red-glow: rgba(255, 59, 48, 0.35);
+      --blue: #2997ff;
+      --blue-glow: rgba(41, 151, 255, 0.32);
+      --green: #30d158;
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif;
+      --mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+    }
+
+    /* Stage */
+    .deck {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.035), transparent 55%),
+        #000000;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(40px, 6vw, 88px) clamp(48px, 8vw, 120px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(14px) scale(0.992);
+      transition:
+        opacity 0.65s var(--ease),
+        transform 0.75s var(--ease),
+        visibility 0s linear 0.65s;
+      pointer-events: none;
+    }
+
+    .slide.is-active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      transition:
+        opacity 0.65s var(--ease),
+        transform 0.75s var(--ease),
+        visibility 0s linear 0s;
+      pointer-events: auto;
+    }
+
+    /* Progressive build items */
+    [data-step] {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity 0.65s var(--ease),
+        transform 0.75s var(--ease);
+    }
+
+    [data-step].is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Typography helpers */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red);
+      box-shadow: 0 0 14px var(--red);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* ============================================================
+       SLIDE 1 — INTRO SOFT
+       ============================================================ */
+    .slide-intro {
+      align-items: center;
+      text-align: center;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted-strong);
+      margin-bottom: clamp(28px, 4.5vh, 52px);
+    }
+
+    .brand-pill span.dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red);
+    }
+
+    .intro-number {
+      font-size: clamp(4.8rem, 13vw, 10.5rem);
+      font-weight: 700;
+      letter-spacing: -0.055em;
+      line-height: 0.94;
+      background: linear-gradient(180deg, #ffffff 15%, #9a9aa0 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0;
+    }
+
+    .intro-sub {
+      margin-top: 20px;
+      font-size: clamp(1.45rem, 2.8vw, 2.35rem);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      color: var(--muted-strong);
+      line-height: 1.3;
+    }
+
+    .intro-line {
+      margin-top: clamp(32px, 5vh, 56px);
+      max-width: 640px;
+      font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+      font-weight: 400;
+      line-height: 1.5;
+      letter-spacing: -0.015em;
+      color: var(--muted);
+    }
+
+    .intro-line strong {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* ============================================================
+       SLIDE 2 — PROBLEMELE (PROGRESSIVE BUILD)
+       ============================================================ */
+    .slide-problems {
+      justify-content: center;
+      gap: clamp(36px, 5.5vh, 64px);
+    }
+
+    .section-head {
+      max-width: 820px;
+    }
+
+    .section-title {
+      margin: 14px 0 0;
+      font-size: clamp(2.1rem, 4.2vw, 3.6rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+      color: var(--ink);
+    }
+
+    .section-title span {
+      color: var(--muted);
+    }
+
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(16px, 2.2vw, 28px);
+      width: 100%;
+      max-width: 1240px;
+    }
+
+    .problem-card {
+      position: relative;
+      padding: clamp(28px, 3.4vw, 44px);
+      border-radius: 24px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.018));
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 220px;
+    }
+
+    .problem-metric {
+      font-size: clamp(2.4rem, 4.2vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      line-height: 1;
+      color: var(--ink);
+      margin-bottom: 20px;
+    }
+
+    .problem-metric.accent-red {
+      color: var(--red);
+    }
+
+    .problem-name {
+      font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      margin: 0 0 10px;
+    }
+
+    .problem-desc {
+      font-size: clamp(0.95rem, 1.15vw, 1.05rem);
+      line-height: 1.55;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .problem-footnote {
+      margin-top: auto;
+      padding-top: 22px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--muted-strong);
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* ============================================================
+       SLIDE 3 — LIVE DEMO (IPHONE PLACEHOLDER IN SLIDE)
+       ============================================================ */
+    .slide-demo {
+      justify-content: center;
+    }
+
+    .demo-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: clamp(32px, 6vw, 96px);
+      align-items: center;
+      width: 100%;
+      max-width: 1240px;
+      margin-inline: auto;
+    }
+
+    .demo-title {
+      margin: 14px 0 0;
+      font-size: clamp(2.2rem, 4vw, 3.4rem);
+      font-weight: 600;
+      letter-spacing: -0.04em;
+      line-height: 1.08;
+    }
+
+    .demo-steps {
+      margin-top: clamp(28px, 4.5vh, 48px);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .demo-step {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 20px 24px;
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      background: rgba(255, 255, 255, 0.02);
+      transition:
+        opacity 0.55s var(--ease),
+        transform 0.65s var(--ease),
+        border-color 0.4s var(--ease),
+        background 0.4s var(--ease);
+    }
+
+    .demo-step.is-current {
+      border-color: rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.055);
+    }
+
+    .demo-step-num {
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+      flex: 0 0 auto;
+    }
+
+    .demo-step.is-current .demo-step-num {
+      color: var(--red);
+    }
+
+    .demo-step h3 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .slide-demo-solo {
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .slide-demo-solo .iphone-frame {
+      height: min(80vh, 680px);
+      width: calc(min(80vh, 680px) * 9 / 19.5);
+    }
+
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .iphone-frame {
+      position: relative;
+      height: min(76vh, 640px);
+      width: calc(min(76vh, 640px) * 9 / 19.5);
+      max-width: 100%;
+      flex: 0 0 auto;
+      border-radius: clamp(34px, 5.2vh, 48px);
+      padding: clamp(7px, 1.1vh, 10px);
+      background: linear-gradient(145deg, #3a3a3f 0%, #1c1c1f 45%, #2c2c31 100%);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.14) inset,
+        0 0 60px rgba(255, 255, 255, 0.03);
+    }
+
+    .iphone-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: clamp(28px, 4.3vh, 39px);
+      overflow: hidden;
+      background: #060608;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 2%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 31%;
+      height: 4.1%;
+      border-radius: 999px;
+      background: #000000;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .iphone-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+      display: block;
+      z-index: 2;
+    }
+
+    .iphone-screen.has-stream .iphone-video {
+      display: block;
+    }
+
+    .iphone-screen.has-stream .iphone-placeholder {
+      display: none;
+    }
+
+    .iphone-placeholder {
+      position: relative;
+      z-index: 1;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 28px;
+      gap: 14px;
+    }
+
+    .placeholder-ring {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 1px dashed rgba(255, 255, 255, 0.22);
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 11px;
+      font-family: var(--mono);
+      letter-spacing: 0.08em;
+    }
+
+    .iphone-placeholder strong {
+      font-size: 0.98rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .iphone-placeholder span {
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--muted);
+      max-width: 22ch;
+    }
+
+    .connect-btn {
+      margin-top: 8px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--ink);
+      font: 500 0.82rem/1 var(--font);
+      cursor: pointer;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .connect-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    /* ============================================================
+       SLIDE 4 — VENUE MINIMALIST · BEACONS · TRIANGULATION
+       ============================================================ */
+    .slide-venue {
+      padding: clamp(32px, 4.5vw, 64px) clamp(40px, 6vw, 96px);
+      justify-content: space-between;
+    }
+
+    .venue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+      z-index: 2;
+    }
+
+    .venue-title {
+      margin: 10px 0 0;
+      font-size: clamp(1.85rem, 3.2vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.038em;
+      line-height: 1.08;
+    }
+
+    /* ============================================================
+       BIG METRIC SLIDES (PURE APPLE KEYNOTE — 1 NUMBER PER SLIDE)
+       ============================================================ */
+    .slide-metric {
+      align-items: center;
+      text-align: center;
+    }
+
+    .metric-hero {
+      margin: 18px 0 0;
+      font-size: clamp(5.2rem, 15vw, 12.5rem);
+      font-weight: 700;
+      letter-spacing: -0.06em;
+      line-height: 0.94;
+      background: linear-gradient(180deg, #ffffff 20%, #8e8e93 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .metric-hero.accent-green {
+      background: linear-gradient(180deg, #5ef282 15%, #30d158 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .metric-hero.accent-blue {
+      background: linear-gradient(180deg, #6ec1ff 15%, #2997ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .metric-label {
+      margin-top: 22px;
+      font-size: clamp(1.4rem, 2.8vw, 2.4rem);
+      font-weight: 500;
+      letter-spacing: -0.028em;
+      color: var(--muted-strong);
+    }
+
+    .venue-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      margin: 18px 0;
+      border-radius: 28px;
+      border: 1px solid var(--border-soft);
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.028), rgba(0, 0, 0, 0.6) 72%),
+        #050507;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .venue-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 66vh;
+      transition: transform 1.1s var(--ease);
+      transform-origin: 57% 58%;
+    }
+
+    /* Stage 3 subtle zoom into the locked zone */
+    .slide-venue[data-venue-stage="3"] .venue-svg {
+      transform: scale(1.75);
+    }
+
+    /* SVG layers controlled by data-venue-stage */
+    .svg-beacons,
+    .svg-triangulation,
+    .svg-uwb {
+      opacity: 0;
+      transition: opacity 0.75s var(--ease);
+    }
+
+    .slide-venue[data-venue-stage="1"] .svg-beacons,
+    .slide-venue[data-venue-stage="2"] .svg-beacons,
+    .slide-venue[data-venue-stage="3"] .svg-beacons {
+      opacity: 1;
+    }
+
+    .slide-venue[data-venue-stage="3"] .svg-beacons {
+      opacity: 0.25;
+    }
+
+    .slide-venue[data-venue-stage="2"] .svg-triangulation,
+    .slide-venue[data-venue-stage="3"] .svg-triangulation {
+      opacity: 1;
+    }
+
+    .slide-venue[data-venue-stage="3"] .svg-uwb {
+      opacity: 1;
+    }
+
+    /* Vector line draw animation */
+    .tri-vector {
+      stroke-dasharray: 420;
+      stroke-dashoffset: 420;
+      transition: stroke-dashoffset 1.05s var(--ease);
+    }
+
+    .slide-venue[data-venue-stage="2"] .tri-vector,
+    .slide-venue[data-venue-stage="3"] .tri-vector {
+      stroke-dashoffset: 0;
+    }
+
+    /* Incident pulse */
+    .incident-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: radar-ping 2.4s var(--ease) infinite;
+    }
+
+    @keyframes radar-ping {
+      0% { transform: scale(0.75); opacity: 0.8; }
+      100% { transform: scale(2.8); opacity: 0; }
+    }
+
+    .beacon-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: beacon-ping 2.8s ease-out infinite;
+    }
+
+    @keyframes beacon-ping {
+      0% { transform: scale(0.9); opacity: 0.55; }
+      100% { transform: scale(2.3); opacity: 0; }
+    }
+
+    /* Venue bottom narrative bar */
+    .venue-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      z-index: 2;
+    }
+
+    .venue-caption {
+      font-size: clamp(1.05rem, 1.5vw, 1.3rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      min-height: 1.5em;
+    }
+
+    .venue-caption span {
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .stage-dots {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .stage-dots i {
+      width: 24px;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.14);
+      transition: background 0.4s var(--ease), width 0.4s var(--ease);
+    }
+
+    .stage-dots i.is-on {
+      background: var(--ink);
+      width: 34px;
+    }
+
+    /* ============================================================
+       SLIDE 5 — FINAL PLACEHOLDER
+       ============================================================ */
+    .slide-final {
+      align-items: center;
+      text-align: center;
+    }
+
+    .final-logo {
+      font-size: clamp(3rem, 7vw, 5.6rem);
+      font-weight: 700;
+      letter-spacing: -0.055em;
+      margin: 0;
+    }
+
+    .final-logo span {
+      color: var(--red);
+    }
+
+    .final-note {
+      margin-top: 22px;
+      font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+      color: var(--muted);
+      letter-spacing: -0.01em;
+    }
+
+    .final-wip {
+      margin-top: 40px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px dashed var(--border);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Minimal HUD (whisper-quiet) */
+    .progress-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.06);
+      z-index: 20;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: rgba(255, 255, 255, 0.45);
+      transition: width 0.55s var(--ease);
+    }
+
+    .hud {
+      position: fixed;
+      right: 24px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.28);
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    @media (max-width: 900px) {
+      .problem-grid {
+        grid-template-columns: 1fr;
+      }
+      .problem-card {
+        min-height: 0;
+      }
+      .demo-layout {
+        grid-template-columns: 1fr;
+      }
+      .iphone-frame,
+      .slide-demo-solo .iphone-frame {
+        height: 46vh;
+        width: calc(46vh * 9 / 19.5);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck" aria-live="polite">
+
+    <!-- ==========================================================
+         SLIDE 1 — INTRO SOFT
+         ========================================================== -->
+    <section class="slide slide-intro is-active" data-steps="1">
+      <div class="brand-pill"><span class="dot"></span>SHATTER</div>
+      <h1 class="intro-number">60,000</h1>
+      <p class="intro-sub">oameni.</p>
+      <p class="intro-line" data-step="1">
+        <strong>Fiecare minut contează.</strong>
+      </p>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 2 — PROBLEMELE (BUILD PAS CU PAS · KEYWORDS ONLY)
+         ========================================================== -->
+    <section class="slide slide-problems" data-steps="3">
+      <div class="section-head">
+        <div class="eyebrow">Realitatea</div>
+        <h2 class="section-title">În mulțime.</h2>
+      </div>
+
+      <div class="problem-grid">
+        <article class="problem-card" data-step="1">
+          <div class="problem-metric accent-red">0 bars</div>
+          <div>
+            <h3 class="problem-name">Fără semnal</h3>
+            <div class="problem-footnote">Zero broadcast</div>
+          </div>
+        </article>
+
+        <article class="problem-card" data-step="2">
+          <div class="problem-metric">15–30 m</div>
+          <div>
+            <h3 class="problem-name">GPS lent &amp; imprecis</h3>
+            <div class="problem-footnote">Sute de oameni</div>
+          </div>
+        </article>
+
+        <article class="problem-card" data-step="3">
+          <div class="problem-metric">Locked</div>
+          <div>
+            <h3 class="problem-name">Telefon în buzunar</h3>
+            <div class="problem-footnote">Ceas pe mână</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 3 — LIVE DEMO: ATTENDEE (DOAR TELEFONUL)
+         ========================================================== -->
+    <section class="slide slide-demo-solo" data-steps="0">
+      <div class="eyebrow"><span class="live-dot"></span>Attendee</div>
+      <div class="phone-stage">
+        <div class="iphone-frame" aria-label="Ecran iPhone ATTENDE">
+          <div class="iphone-screen">
+            <div class="dynamic-island"></div>
+            <video class="iphone-video" autoplay playsinline muted loop preload="auto" aria-label="Filmare ATTENDE"><source src="media/filmareattende.mp4" type="video/mp4"></video>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 4 — LIVE DEMO: MEDIC (ESP -> UWB)
+         ========================================================== -->
+    <section class="slide slide-demo" data-steps="3">
+      <div class="demo-layout">
+        <div>
+          <div class="eyebrow"><span class="live-dot"></span>Live Demo · Medic</div>
+          <h2 class="demo-title">Watch → Medic.</h2>
+
+          <div class="demo-steps">
+            <div class="demo-step" data-step="1">
+              <span class="demo-step-num">01</span>
+              <h3>Watch SOS</h3>
+            </div>
+
+            <div class="demo-step" data-step="2">
+              <span class="demo-step-num">02</span>
+              <h3>ESP Triangulation</h3>
+            </div>
+
+            <div class="demo-step" data-step="3">
+              <span class="demo-step-num">03</span>
+              <h3>UWB Pinpoint</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="phone-stage">
+          <div class="iphone-frame" aria-label="Ecran iPhone medic">
+            <div class="iphone-screen">
+              <div class="dynamic-island"></div>
+              <video class="iphone-video" autoplay playsinline muted loop preload="auto" aria-label="Filmare Medic"><source src="media/filmaremedic.mp4" type="video/mp4"></video>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 5 — VENUE MINIMALIST · BEACONS · TRIANGULATION
+         Steps:
+           0 -> Venue + punct incident
+           1 -> Apar beacons (red dots)
+           2 -> Triangulare (vectori + zone lock)
+           3 -> Zoom-in + UWB handoff
+         ========================================================== -->
+    <section class="slide slide-venue" id="slide-venue" data-steps="3" data-venue-stage="0">
+      <div class="venue-header">
+        <div>
+          <div class="eyebrow">Safety Infrastructure</div>
+          <h2 class="venue-title">La scară.</h2>
+        </div>
+      </div>
+
+      <div class="venue-canvas-wrap">
+        <svg class="venue-svg" viewBox="0 0 1200 680" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagramă minimalistă a unui stadion cu noduri ESP și triangulare">
+          <defs>
+            <radialGradient id="zoneGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#2997ff" stop-opacity="0.34"/>
+              <stop offset="65%" stop-color="#2997ff" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#2997ff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="incidentGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ff3b30" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#ff3b30" stop-opacity="0"/>
+            </radialGradient>
+            <pattern id="subtleGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(255,255,255,0.055)" stroke-width="1"/>
+            </pattern>
+          </defs>
+
+          <!-- Subtle architectural grid -->
+          <rect x="0" y="0" width="1200" height="680" fill="url(#subtleGrid)"/>
+
+          <!-- Minimalist Stadium / Venue Architecture (high-contrast for projector) -->
+          <g class="svg-venue" stroke="rgba(255,255,255,0.34)" stroke-width="1.8">
+            <!-- Outer bowl -->
+            <rect x="140" y="56" width="920" height="568" rx="236" fill="rgba(255,255,255,0.045)"/>
+            <!-- Mid seating tier -->
+            <rect x="206" y="108" width="788" height="464" rx="184" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.22)" stroke-width="1.4"/>
+            <!-- Inner floor / pitch -->
+            <rect x="275" y="164" width="650" height="352" rx="126" fill="rgba(255,255,255,0.055)" stroke="rgba(255,255,255,0.48)" stroke-width="2"/>
+            <!-- Sector dividers (seating aisles) -->
+            <g stroke="rgba(255,255,255,0.18)" stroke-width="1.25">
+              <line x1="600" y1="56" x2="600" y2="164"/>
+              <line x1="600" y1="516" x2="600" y2="624"/>
+              <line x1="430" y1="56" x2="430" y2="164"/>
+              <line x1="770" y1="56" x2="770" y2="164"/>
+              <line x1="430" y1="516" x2="430" y2="624"/>
+              <line x1="770" y1="516" x2="770" y2="624"/>
+              <line x1="140" y1="340" x2="275" y2="340"/>
+              <line x1="925" y1="340" x2="1060" y2="340"/>
+            </g>
+            <!-- Subtle crowd floor barrier (Golden Circle / Main Floor) -->
+            <line x1="510" y1="168" x2="510" y2="512" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" stroke-dasharray="6 6"/>
+            <text x="595" y="346" text-anchor="middle" fill="rgba(255,255,255,0.2)" font-size="13" font-family="-apple-system, sans-serif" font-weight="600" letter-spacing="5">MAIN FLOOR</text>
+            <!-- Main Stage -->
+            <rect x="292" y="245" width="80" height="190" rx="16" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.62)" stroke-width="2"/>
+            <text x="332" y="344" text-anchor="middle" fill="rgba(255,255,255,0.85)" font-size="12" font-weight="700" font-family="-apple-system, sans-serif" letter-spacing="3" transform="rotate(-90 332 344)">STAGE</text>
+          </g>
+
+          <!-- STEP 2: Triangulation vectors + locked zone -->
+          <g class="svg-triangulation">
+            <!-- Soft locked zone around incident (685, 392) -->
+            <circle cx="685" cy="392" r="96" fill="url(#zoneGlow)"/>
+            <ellipse cx="685" cy="392" rx="60" ry="46" fill="rgba(41,151,255,0.16)" stroke="#3da5ff" stroke-width="2" stroke-dasharray="6 5"/>
+
+            <!-- Vectors from 4 nearest ESP beacons to incident -->
+            <line class="tri-vector" x1="600" y1="164" x2="685" y2="392" stroke="#3da5ff" stroke-width="2.4" stroke-opacity="0.92"/>
+            <line class="tri-vector" x1="875" y1="205" x2="685" y2="392" stroke="#3da5ff" stroke-width="2.4" stroke-opacity="0.92"/>
+            <line class="tri-vector" x1="875" y1="475" x2="685" y2="392" stroke="#3da5ff" stroke-width="2.4" stroke-opacity="0.92"/>
+            <line class="tri-vector" x1="600" y1="516" x2="685" y2="392" stroke="#3da5ff" stroke-width="2.4" stroke-opacity="0.92"/>
+          </g>
+
+          <!-- STEP 1: ESP Beacons (Red Dots around venue perimeter) -->
+          <g class="svg-beacons">
+            <!-- B1 -->
+            <g transform="translate(366, 174)">
+              <circle class="beacon-pulse" r="12" fill="none" stroke="#ff3b30" stroke-width="1.6"/>
+              <circle r="7.5" fill="#ff3b30" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+              <text x="0" y="-17" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-size="11.5" font-weight="600" font-family="SF Mono, ui-monospace, monospace">ESP-01</text>
+            </g>
+            <!-- B2 -->
+            <g transform="translate(600, 164)">
+              <circle class="beacon-pulse" r="12" fill="none" stroke="#ff3b30" stroke-width="1.6"/>
+              <circle r="7.5" fill="#ff3b30" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+              <text x="0" y="-17" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-size="11.5" font-weight="600" font-family="SF Mono, ui-monospace, monospace">ESP-02</text>
+            </g>
+            <!-- B3 -->
+            <g transform="translate(875, 205)">
+              <circle class="beacon-pulse" r="12" fill="none" stroke="#ff3b30" stroke-width="1.6"/>
+              <circle r="7.5" fill="#ff3b30" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+              <text x="20" y="-10" text-anchor="start" fill="rgba(255,255,255,0.82)" font-size="11.5" font-weight="600" font-family="SF Mono, ui-monospace, monospace">ESP-03</text>
+            </g>
+            <!-- B4 -->
+            <g transform="translate(875, 475)">
+              <circle class="beacon-pulse" r="12" fill="none" stroke="#ff3b30" stroke-width="1.6"/>
+              <circle r="7.5" fill="#ff3b30" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+              <text x="20" y="18" text-anchor="start" fill="rgba(255,255,255,0.82)" font-size="11.5" font-weight="600" font-family="SF Mono, ui-monospace, monospace">ESP-04</text>
+            </g>
+            <!-- B5 -->
+            <g transform="translate(600, 516)">
+              <circle class="beacon-pulse" r="12" fill="none" stroke="#ff3b30" stroke-width="1.6"/>
+              <circle r="7.5" fill="#ff3b30" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+              <text x="0" y="26" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-size="11.5" font-weight="600" font-family="SF Mono, ui-monospace, monospace">ESP-05</text>
+            </g>
+            <!-- B6 -->
+            <g transform="translate(366, 506)">
+              <circle class="beacon-pulse" r="12" fill="none" stroke="#ff3b30" stroke-width="1.6"/>
+              <circle r="7.5" fill="#ff3b30" stroke="rgba(255,255,255,0.65)" stroke-width="1.5"/>
+              <text x="0" y="26" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-size="11.5" font-weight="600" font-family="SF Mono, ui-monospace, monospace">ESP-06</text>
+            </g>
+          </g>
+
+          <!-- STEP 0: Incident Point (always visible from start of slide) -->
+          <g class="svg-incident" transform="translate(685, 392)">
+            <circle r="28" fill="url(#incidentGlow)"/>
+            <circle class="incident-pulse" r="11" fill="none" stroke="#ff3b30" stroke-width="1.5"/>
+            <circle r="6.5" fill="#ffffff" stroke="#ff3b30" stroke-width="3"/>
+          </g>
+
+          <!-- STEP 3: UWB Handoff Indicator (appears on zoom-in) -->
+          <g class="svg-uwb" transform="translate(685, 392)">
+            <circle r="34" fill="rgba(0,0,0,0.68)" stroke="#30d158" stroke-width="1.5"/>
+            <!-- Minimalist Find My arrow -->
+            <path d="M 0 -17 L 11 11 L 0 5 L -11 11 Z" fill="#30d158"/>
+            <g transform="translate(0, 50)">
+              <rect x="-56" y="-12" width="112" height="24" rx="12" fill="rgba(0,0,0,0.85)" stroke="rgba(48,209,88,0.5)"/>
+              <text x="0" y="4" text-anchor="middle" fill="#30d158" font-size="11" font-family="SF Mono, ui-monospace, monospace" font-weight="600">UWB · 1.4 m</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="venue-footer">
+        <div class="venue-caption" id="venue-caption">
+          Incident.
+        </div>
+        <div class="stage-dots" id="venue-dots" aria-hidden="true">
+          <i class="is-on"></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 5 — AVANTAJE (3 CARDS · BUILD PAS CU PAS)
+         ========================================================== -->
+    <section class="slide slide-problems" data-steps="3">
+      <div class="section-head">
+        <div class="eyebrow">De ce funcționează</div>
+        <h2 class="section-title">Infrastructură.</h2>
+      </div>
+
+      <div class="problem-grid">
+        <article class="problem-card" data-step="1">
+          <div class="problem-metric">~5€</div>
+          <div>
+            <h3 class="problem-name">Per nod ESP</h3>
+            <div class="problem-footnote">Hardware accesibil</div>
+          </div>
+        </article>
+
+        <article class="problem-card" data-step="2">
+          <div class="problem-metric">0</div>
+          <div>
+            <h3 class="problem-name">Personal în plus</h3>
+            <div class="problem-footnote">Mereu activ</div>
+          </div>
+        </article>
+
+        <article class="problem-card" data-step="3">
+          <div class="problem-metric" style="color: var(--green);">UWB</div>
+          <div>
+            <h3 class="problem-name">Direcție live</h3>
+            <div class="problem-footnote">Handoff automat</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         SLIDE 6 — FINAL (IN LUCRU)
+         ========================================================== -->
+    <section class="slide slide-final" data-steps="0">
+      <h2 class="final-logo">SHATTER<span>.</span></h2>
+      <p class="final-note">Safety infrastructure.</p>
+      <div class="final-wip">Final — în lucru</div>
+    </section>
+
+  </main>
+
+  <div class="progress-bar" aria-hidden="true">
+    <div class="progress-fill" id="progress-fill"></div>
+  </div>
+  <div class="hud" id="hud" aria-hidden="true"></div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const progressFill = document.getElementById('progress-fill');
+    const hud = document.getElementById('hud');
+    const venueSlide = document.getElementById('slide-venue');
+    const venueCaption = document.getElementById('venue-caption');
+    const venueDots = Array.from(document.querySelectorAll('#venue-dots i'));
+
+    const venueCaptions = [
+      'Incident.',
+      'ESP Beacons.',
+      'Triangulare <span>· Zone Lock</span>',
+      'UWB Handoff.'
+    ];
+
+    let slideIndex = 0;
+    let stepIndex = 0;
+
+    function maxSteps(idx) {
+      return Number(slides[idx].dataset.steps || 0);
+    }
+
+    function totalStates() {
+      return slides.reduce((sum, s) => sum + Number(s.dataset.steps || 0) + 1, 0);
+    }
+
+    function currentStateNumber() {
+      let count = 0;
+      for (let i = 0; i < slideIndex; i++) {
+        count += Number(slides[i].dataset.steps || 0) + 1;
+      }
+      return count + stepIndex + 1;
+    }
+
+    function render() {
+      slides.forEach((slide, idx) => {
+        const active = idx === slideIndex;
+        slide.classList.toggle('is-active', active);
+
+        const buildItems = slide.querySelectorAll('[data-step]');
+        buildItems.forEach((el) => {
+          const target = Number(el.dataset.step);
+          const visible = active ? stepIndex >= target : idx < slideIndex;
+          el.classList.toggle('is-visible', visible);
+          if (el.classList.contains('demo-step')) {
+            el.classList.toggle('is-current', active && stepIndex === target);
+          }
+        });
+      });
+
+      // Start each phone recording from the beginning when its slide becomes active.
+      slides.forEach((slide, idx) => {
+        const active = idx === slideIndex;
+        const video = slide.querySelector('.iphone-video');
+        if (!video) return;
+        if (active && slide.dataset.videoActive !== 'true') {
+          video.currentTime = 0;
+          video.play().catch(() => {});
+        } else if (!active) {
+          video.pause();
+        }
+        slide.dataset.videoActive = String(active);
+      });
+
+      // Venue progressive buildup state
+      const venueIdx = slides.indexOf(venueSlide);
+      const stage = slideIndex === venueIdx ? stepIndex : (slideIndex > venueIdx ? 3 : 0);
+      venueSlide.dataset.venueStage = String(stage);
+      venueCaption.innerHTML = venueCaptions[stage] || venueCaptions[0];
+      venueDots.forEach((dot, i) => dot.classList.toggle('is-on', i === stage));
+
+      // Progress & HUD
+      const pct = (currentStateNumber() / totalStates()) * 100;
+      progressFill.style.width = `${pct}%`;
+      hud.textContent = `${slideIndex + 1}/${slides.length} · ${stepIndex}/${maxSteps(slideIndex)}`;
+    }
+
+    function next() {
+      if (stepIndex < maxSteps(slideIndex)) {
+        stepIndex += 1;
+      } else if (slideIndex < slides.length - 1) {
+        slideIndex += 1;
+        stepIndex = 0;
+      }
+      render();
+    }
+
+    function prev() {
+      if (stepIndex > 0) {
+        stepIndex -= 1;
+      } else if (slideIndex > 0) {
+        slideIndex -= 1;
+        stepIndex = maxSteps(slideIndex);
+      }
+      render();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') {
+        e.preventDefault();
+        next();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+        e.preventDefault();
+        prev();
+      } else if (e.key.toLowerCase() === 'f') {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.();
+        } else {
+          document.exitFullscreen?.();
+        }
+      }
+    });
+
+    // Click anywhere (except buttons) advances
+    document.getElementById('deck').addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      next();
+    });
+
+    render();
+  </script>
+</body>
+</html>
